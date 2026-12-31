@@ -817,11 +817,12 @@ html, body {
   color: var(--p-muted); margin: 0 0 10px;
 }
 .ab-lead {
-  margin: 0 0 10px; font-size: 15.5px; font-weight: 500; line-height: 1.56; color: var(--p-ink);
+  margin: 0 0 11px; font-size: 15px; font-weight: 500; line-height: 1.58; color: var(--p-ink);
 }
 .ab-body {
-  margin: 0; font-size: 14px; font-weight: 500; line-height: 1.56; color: var(--p-muted);
+  margin: 0 0 11px; font-size: 15px; font-weight: 500; line-height: 1.58; color: var(--p-ink);
 }
+.ab-body:last-of-type { margin-bottom: 0; }
 .ab-styles-wrap {
   display: flex; flex-wrap: wrap; gap: 6px;
   margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--p-line);
@@ -888,6 +889,14 @@ html, body {
 .ab-spot-info { min-width: 0; flex: 1; }
 .ab-spot-shop { font-size: 14px; font-weight: 800; color: var(--p-ink); line-height: 1.25; }
 .ab-spot-city { margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--p-muted); }
+.ab-spot-more {
+  width: 100%; border: 0; background: transparent; cursor: pointer; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 14px; font-size: 13px; font-weight: 700; color: var(--p-ink);
+}
+.ab-spot-more:hover { background: var(--p-card2); }
+.ab-spot-more svg { width: 14px; height: 14px; color: var(--p-muted); transition: transform 150ms ease; }
+.ab-spot-more.open svg { transform: rotate(180deg); }
 .pub-about-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .pub-about-link {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1102,6 +1111,7 @@ const DEFAULT_STATE = () => ({
   fontId: "cake",
   tabOrder: ["work", "flash", "about", "info"],
   activePublicTab: "work",
+  showAllSpots: false,
   showUpcoming: true,
   booksOpen: true,
 });
@@ -1795,6 +1805,12 @@ function buildPublicPageMarkup(inEditor) {
         <span class="pub-ft-pr">${f.price}</span>
       </div>`).join("")}</div>`;
   } else if (state.activePublicTab === "about") {
+    const guestSpots = [
+      { mo: "NOV–FEB", dy: "18–28", shop: "Various Shops", city: "Austin, TX · 2026–2027" },
+      { mo: "FEB", dy: "10–13", shop: "Buju Tattoo", city: "San Diego, CA · 2027" },
+    ];
+    const visibleSpots = state.showAllSpots || guestSpots.length <= 3 ? guestSpots : guestSpots.slice(0, 3);
+    const hiddenCount = Math.max(0, guestSpots.length - 3);
     tabPanel = `
       <div class="ab-stack">
         <section class="ab-story-card">
@@ -1828,20 +1844,19 @@ function buildPublicPageMarkup(inEditor) {
         <section>
           <div class="ab-sec-kicker">Guest spots</div>
           <div class="ab-spots-card">
-            <div class="ab-spot-row">
-              <div class="ab-date-tile"><span class="ab-date-mo">NOV–FEB</span><span class="ab-date-dy">18–28</span></div>
-              <div class="ab-spot-info">
-                <div class="ab-spot-shop">Various Shops</div>
-                <div class="ab-spot-city">Austin, TX · 2026–2027</div>
-              </div>
-            </div>
-            <div class="ab-spot-row">
-              <div class="ab-date-tile"><span class="ab-date-mo">FEB</span><span class="ab-date-dy">10–13</span></div>
-              <div class="ab-spot-info">
-                <div class="ab-spot-shop">Buju Tattoo</div>
-                <div class="ab-spot-city">San Diego, CA · 2027</div>
-              </div>
-            </div>
+            ${visibleSpots.map(sp => `
+              <div class="ab-spot-row">
+                <div class="ab-date-tile"><span class="ab-date-mo">${sp.mo}</span><span class="ab-date-dy">${sp.dy}</span></div>
+                <div class="ab-spot-info">
+                  <div class="ab-spot-shop">${sp.shop}</div>
+                  <div class="ab-spot-city">${sp.city}</div>
+                </div>
+              </div>`).join("")}
+            ${hiddenCount > 0 ? `
+              <button class="ab-spot-more ${state.showAllSpots ? "open" : ""}" data-toggle-spots="1" type="button">
+                <span>${state.showAllSpots ? "Show fewer" : ("Show " + hiddenCount + " more guest " + (hiddenCount === 1 ? "spot" : "spots"))}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>` : ""}
           </div>
         </section>
 
@@ -1976,6 +1991,9 @@ function wirePageInteractions(root, isEditor) {
       document.getElementById("lightboxImg").src = btn.dataset.zoom;
       document.getElementById("lightbox").classList.add("open");
     };
+  });
+  root.querySelectorAll("[data-toggle-spots]").forEach(btn => {
+    btn.onclick = () => { state.showAllSpots = !state.showAllSpots; syncLivePages(); };
   });
   if (!isEditor) return;
   const swapBtn = root.querySelector("[data-swap-photo]");
