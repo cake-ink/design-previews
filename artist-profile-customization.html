@@ -670,21 +670,69 @@ html, body {
 }
 .tab-hint { margin: 8px 2px 0; font-size: 11.5px; font-weight: 500; color: rgba(247,242,234,0.62); text-align: center; }
 
-/* Bottom 5-tab slim text nav with crisp underline */
-.dock-nav {
-  display: grid; grid-template-columns: repeat(5, 1fr);
-  border-top: 1px solid rgba(255,255,255,0.08);
-  padding: 0 6px;
+/* Theme starter cards inside Themes tab */
+.theme-rail {
+  display: flex; align-items: stretch; gap: 8px;
+  overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px;
+  -webkit-overflow-scrolling: touch;
 }
+.theme-rail::-webkit-scrollbar { display: none; }
+.theme-card {
+  flex: 0 0 auto; width: 78px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 0; border: 0; background: transparent; cursor: pointer; font-family: inherit;
+}
+.theme-tile {
+  width: 78px; height: 56px; border-radius: 13px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  border: 1.5px solid rgba(255,255,255,0.14);
+  overflow: hidden; position: relative; padding: 4px 5px;
+  transition: transform 120ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+.theme-card:active .theme-tile { transform: scale(0.95); }
+.theme-card.on .theme-tile { border-color: #FFFFFF; box-shadow: 0 0 0 2px #FFFFFF; }
+.theme-sample {
+  font-size: 13px; line-height: 1; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.theme-pill {
+  width: 44px; height: 10px; border-radius: 999px; flex: none;
+}
+.theme-lbl {
+  font-size: 10.5px; font-weight: 700; color: rgba(247,242,234,0.72);
+  white-space: nowrap; letter-spacing: -0.01em;
+}
+.theme-card.on .theme-lbl { color: #FFFFFF; font-weight: 800; }
+
+/* Horizontally scrollable 6-tab bottom dock nav (iOS Photos / Lightroom feel) */
+.dock-nav-wrap {
+  position: relative;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.dock-nav {
+  display: flex; align-items: center; gap: 2px;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding: 0 12px;
+}
+.dock-nav::-webkit-scrollbar { display: none; }
+.dock-nav-wrap::before,
+.dock-nav-wrap::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 28px;
+  pointer-events: none; z-index: 2; opacity: 0; transition: opacity 150ms ease;
+}
+.dock-nav-wrap::before { left: 0; background: linear-gradient(90deg, rgba(20,21,28,0.96), transparent); }
+.dock-nav-wrap::after { right: 0; background: linear-gradient(270deg, rgba(20,21,28,0.96), transparent); }
+.dock-nav-wrap.fade-left::before { opacity: 1; }
+.dock-nav-wrap.fade-right::after { opacity: 1; }
 .dtab {
-  position: relative; height: 42px; border: 0; background: transparent;
+  position: relative; flex: 0 0 auto; height: 42px; padding: 0 15px; border: 0; background: transparent;
   color: rgba(247,242,234,0.58);
-  font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
 }
 .dtab.on { color: #FFFFFF; font-weight: 800; }
 .dtab.on::after {
-  content: ""; position: absolute; left: 12px; right: 12px; bottom: 0;
+  content: ""; position: absolute; left: 15px; right: 15px; bottom: 0;
   height: 2.5px; border-radius: 2px; background: #FFFFFF;
 }
 
@@ -769,7 +817,7 @@ html, body {
 .pub-up-sec { margin-top: 15px; }
 .pub-up-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-muted); }
 .pub-up-kicker::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--p-line), transparent); }
-.pub-up-group { background: var(--p-card); backdrop-filter: blur(12px); border: 1.5px solid var(--p-line); border-radius: 16px; overflow: hidden; }
+.pub-up-group { background: var(--p-card); backdrop-filter: blur(12px); border: 1px solid var(--p-line); border-radius: 18px; overflow: hidden; }
 .pub-up-row { display: flex; align-items: center; gap: 11px; padding: 11px 14px; color: var(--p-ink); border-bottom: 1px solid var(--p-line); }
 .pub-up-row:last-child { border-bottom: 0; }
 .up-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1.5px; }
@@ -782,9 +830,16 @@ html, body {
 .up-chev { color: var(--p-muted); display: flex; flex: none; opacity: 0.78; }
 .up-chev svg { width: 15px; height: 15px; }
 
-.pub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; border-bottom: 1.5px solid var(--p-line); }
+.pub-tabs {
+  position: sticky; top: 0; z-index: 8;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  margin: 14px -18px 0; padding: 0 18px;
+  background: color-mix(in srgb, var(--p-bg) 88%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1.5px solid var(--p-line);
+}
 .pub-tab {
-  position: relative; min-height: 42px; padding: 9px 2px; border: 0; background: transparent; cursor: pointer;
+  position: relative; min-height: 44px; padding: 9px 2px; border: 0; background: transparent; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   font-family: 'Bebas Neue', sans-serif; font-size: 18.5px; letter-spacing: 0.05em; text-transform: uppercase;
   color: var(--p-muted); white-space: nowrap;
@@ -792,18 +847,43 @@ html, body {
 .pub-tab.active { color: var(--p-ink); }
 .pub-tab.active::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1.5px; height: 2.5px; background: var(--p-ink); border-radius: 2px; }
 
-.pub-panel { padding: 14px 0 10px; }
+.pub-panel { padding: 14px 0 12px; }
+/* Work tab: Editorial 4:5 vertical gallery frames */
 .pub-work-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-.pub-work-btn { padding: 0; border: 1px solid var(--p-line); border-radius: 12px; overflow: hidden; aspect-ratio: 1; background: var(--p-card2); cursor: pointer; }
-.pub-work-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pub-work-btn {
+  padding: 0; border: 1px solid var(--p-line); border-radius: 14px; overflow: hidden;
+  aspect-ratio: 4/5; background: var(--p-card2); cursor: pointer; display: block; width: 100%;
+}
+.pub-work-btn img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 180ms ease; }
+.pub-work-btn:active img { transform: scale(0.98); }
 
-.pub-fg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 9px; }
-.pub-ft { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--p-ink); }
-.pub-ft-art { position: relative; aspect-ratio: 4/5; border-radius: 12px; overflow: hidden; border: 1px solid var(--p-line); background: #FFFCF6; }
+/* Flash tab: Collectible frosted gallery print cards */
+.pub-fg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.pub-ft {
+  display: flex; flex-direction: column; padding: 0; text-align: left; cursor: pointer;
+  border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--p-line); background: var(--p-card); backdrop-filter: blur(12px);
+  color: var(--p-ink); font-family: inherit;
+}
+.pub-ft-art { position: relative; aspect-ratio: 4/5; width: 100%; overflow: hidden; background: #FFFCF6; border-bottom: 1px solid var(--p-line); }
 .pub-ft-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pub-ft-badge { position: absolute; top: 7px; left: 7px; padding: 2px 7px; border-radius: 999px; background: rgba(255,252,246,0.94); color: #002325; border: 1px solid rgba(0,35,37,0.14); font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-.pub-ft-nm { font-size: 13px; font-weight: 800; color: var(--p-ink); line-height: 1.2; }
-.pub-ft-pr { font-size: 12px; font-weight: 500; color: var(--p-muted); }
+.pub-ft-badge {
+  position: absolute; top: 8px; left: 8px; padding: 2.5px 8px; border-radius: 999px;
+  background: rgba(255,252,246,0.92); backdrop-filter: blur(8px);
+  color: #002325; border: 1px solid rgba(0,35,37,0.14);
+  font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.pub-ft-cap { padding: 9px 10px; display: flex; align-items: center; }
+.pub-ft-foot { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pub-ft-pr { font-size: 12.5px; font-weight: 500; color: var(--p-muted); white-space: nowrap; }
+.pub-ft-book {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 28px; padding: 0 11px; border-radius: var(--p-sec-radius, 999px);
+  background: var(--p-sec-bg); border: 1px solid var(--p-sec-bd);
+  color: var(--p-sec-ink); font-size: 12px; font-weight: 800; letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.pub-ft-foot.no-price .pub-ft-book { width: 100%; }
 
 /* World-class Editorial About Tab */
 .ab-stack { display: flex; flex-direction: column; gap: 12px; }
@@ -916,35 +996,136 @@ html, body {
 .ab-link-hd { font-size: 11.5px; font-weight: 500; color: var(--p-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ab-link-ext { color: var(--p-muted); opacity: 0.72; display: flex; flex: none; }
 
-/* Info tab */
-.pub-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-.pub-stat { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 12px; padding: 10px; }
-.pub-stat-k { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-muted); }
-.pub-stat-v { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 800; color: var(--p-ink); }
-.pub-acc-list { border-top: 1px solid var(--p-line); }
-.pub-acc { border-bottom: 1px solid var(--p-line); }
+/* World-class Architectural Info Tab */
+.info-stack { display: flex; flex-direction: column; gap: 12px; }
+.pub-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--p-card); backdrop-filter: blur(12px);
+  border: 1px solid var(--p-line); border-radius: 18px; overflow: hidden;
+}
+.pub-stat { padding: 13px 10px 12px; text-align: center; }
+.pub-stat + .pub-stat { border-left: 1px solid var(--p-line); }
+.pub-stat-k { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-muted); }
+.pub-stat-v {
+  display: block; margin-top: 4px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 24px; font-weight: 400;
+  line-height: 0.96; letter-spacing: 0.04em; color: var(--p-ink);
+}
+.pub-acc-list {
+  background: var(--p-card); backdrop-filter: blur(12px);
+  border: 1px solid var(--p-line); border-radius: 18px; overflow: hidden;
+}
+.pub-acc { border-bottom: 1px solid var(--p-line); padding: 0 17px; }
+.pub-acc:last-child { border-bottom: 0; }
 .pub-acc summary {
   display: flex; align-items: center; justify-content: space-between;
-  min-height: 54px; font-size: 16px; font-weight: 700; color: var(--p-ink); cursor: pointer; list-style: none;
+  min-height: 54px; font-size: 15.5px; font-weight: 700; color: var(--p-ink); cursor: pointer; list-style: none;
 }
 .pub-acc summary::-webkit-details-marker { display: none; }
-.pub-acc summary svg { width: 17px; height: 17px; color: var(--p-muted); transition: transform .2s; }
+.pub-acc summary svg { width: 16px; height: 16px; color: var(--p-muted); transition: transform .2s; flex: none; }
 .pub-acc[open] summary svg { transform: rotate(90deg); }
-.pub-acc p { margin: 0 0 14px; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--p-muted); }
+.pub-acc p { margin: 0 0 16px; font-size: 15px; font-weight: 500; line-height: 1.58; color: var(--p-ink); }
+
+.pub-ico-btn {
+  width: 34px; height: 34px; border-radius: 999px; background: rgba(0,0,0,0.52);
+  border: 1px solid rgba(247,242,234,0.22); backdrop-filter: blur(10px); color: #F7F2EA;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+}
+.pub-ico-btn:hover { background: rgba(0,0,0,0.72); }
+
+/* Floating Mini Booking Pill on deep scroll (visitor view & preview mode) */
+.sticky-book-wrap {
+  position: absolute; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 24;
+  display: flex; justify-content: center; pointer-events: none;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sticky-book-wrap.show { opacity: 1; transform: translateY(0); }
+.sticky-book-pill {
+  pointer-events: auto; width: 100%; max-width: 366px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 7px 6px 7px; border-radius: 999px;
+  background: var(--sb-card, rgba(255,252,246,0.92));
+  backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--sb-line, rgba(0,35,37,0.16));
+  box-shadow: 0 14px 36px rgba(0,0,0,0.24);
+  color: var(--sb-ink, #002325);
+}
+.sb-who { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.sb-who img { width: 34px; height: 34px; border-radius: 999px; object-fit: cover; object-position: 58% 24%; flex: none; }
+.sb-txt { min-width: 0; display: flex; flex-direction: column; }
+.sb-name { font-size: 13.5px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-sub { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; opacity: 0.72; }
+.sb-dot { width: 6px; height: 6px; border-radius: 999px; background: #DEFA48; border: 0.5px solid rgba(0,0,0,0.25); display: inline-block; }
+.sb-cta {
+  flex: none; height: 36px; padding: 0 16px; cursor: pointer;
+  background: var(--sb-btn-bg, #7360F7); color: var(--sb-btn-fg, #FFFFFF);
+  border-radius: var(--sb-btn-radius, 999px); border: var(--sb-btn-border, 0);
+  box-shadow: var(--sb-btn-shadow, none);
+  font-family: 'Bebas Neue', sans-serif; font-size: 16.5px; letter-spacing: 0.06em; text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center;
+}
 
 .pub-footer { position: relative; z-index: 2; margin-top: auto; padding: 14px 18px 20px; text-align: center; }
 .pub-footer a { display: inline-flex; align-items: center; gap: 6px; font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 0.08em; color: var(--p-muted); text-decoration: none; }
 .pub-footer img { width: 18px; height: 18px; }
 .pub-footer.mono img { filter: grayscale(1) opacity(0.75); }
 
-/* Lightbox modal */
+/* Studio-grade Lightbox modal */
 .lightbox {
   position: fixed; inset: 0; z-index: 100;
-  background: rgba(0,0,0,0.88); backdrop-filter: blur(8px);
-  display: none; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(10, 12, 16, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  display: none; flex-direction: column; justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  color: #F7F2EA;
 }
 .lightbox.open { display: flex; }
-.lightbox img { max-width: 100%; max-height: 85dvh; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+.lb-top {
+  display: flex; align-items: center; justify-content: space-between; max-width: 520px; width: 100%; margin: 0 auto;
+}
+.lb-count {
+  padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.10);
+  font-size: 12px; font-weight: 700; color: rgba(247,242,234,0.88);
+}
+.lb-close {
+  width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.10); color: #FFFFFF; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.lb-stage {
+  position: relative; flex: 1; min-height: 0; width: 100%; max-width: 520px; margin: 12px auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.lb-stage img {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+  border-radius: 18px; box-shadow: 0 24px 64px rgba(0,0,0,0.55); display: block;
+}
+.lb-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18); background: rgba(16,18,22,0.68);
+  backdrop-filter: blur(10px); color: #FFFFFF; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.lb-nav.prev { left: 8px; }
+.lb-nav.next { right: 8px; }
+.lb-foot {
+  width: 100%; max-width: 420px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 10px; text-align: center;
+}
+.lb-meta { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.lb-badge {
+  padding: 2.5px 8px; border-radius: 999px; background: rgba(255,255,255,0.14);
+  font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #FFFFFF;
+}
+.lb-title { font-size: 15px; font-weight: 800; color: #FFFFFF; }
+.lb-price { font-size: 13.5px; font-weight: 500; color: rgba(247,242,234,0.72); }
+.lb-cta {
+  width: 100%; height: 48px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--lb-btn-bg, #7360F7); color: var(--lb-btn-fg, #FFFFFF);
+  font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 0.06em; text-transform: uppercase;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+}
 </style>
 </head>
 <body>
@@ -976,15 +1157,30 @@ html, body {
 
     <section class="pane-col" id="publicCol">
       <div class="pane-lbl">Clean Client View · cake.ink/@bobbi</div>
-      <div class="phone-frame">
+      <div class="phone-frame" id="publicFrame">
         <div class="phone-scroll" id="publicScroll"></div>
+        <div class="sticky-book-wrap" id="publicStickyBook"></div>
       </div>
     </section>
   </main>
 
   <input id="portraitUpload" type="file" accept="image/*" style="display:none" />
   <input id="bgUpload" type="file" accept="image/*" style="display:none" />
-  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="" /></div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lb-top">
+      <span class="lb-count" id="lbCount">1 / 6</span>
+      <button class="lb-close" id="lbClose" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="lb-stage">
+      <button class="lb-nav prev" id="lbPrev" type="button" aria-label="Previous"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <img id="lightboxImg" src="" alt="" />
+      <button class="lb-nav next" id="lbNext" type="button" aria-label="Next" style="transform:translateY(-50%) rotate(180deg)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    </div>
+    <div class="lb-foot">
+      <div class="lb-meta" id="lbMeta"></div>
+      <button class="lb-cta" id="lbCta" type="button">Book something like this</button>
+    </div>
+  </div>
 
 <script>
 const BOBBI_WORK = [
@@ -1084,13 +1280,47 @@ const ICONS = {
   reset: "<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5\"/></svg>",
   grip: "<svg width=\"9\" height=\"12\" viewBox=\"0 0 10 14\" fill=\"currentColor\" aria-hidden=\"true\"><circle cx=\"2.5\" cy=\"2.5\" r=\"1.25\"/><circle cx=\"7.5\" cy=\"2.5\" r=\"1.25\"/><circle cx=\"2.5\" cy=\"7\" r=\"1.25\"/><circle cx=\"7.5\" cy=\"7\" r=\"1.25\"/><circle cx=\"2.5\" cy=\"11.5\" r=\"1.25\"/><circle cx=\"7.5\" cy=\"11.5\" r=\"1.25\"/></svg>",
   ext: "<svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7\"/><path d=\"M8 7h9v9\"/></svg>",
+  share: "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><polyline points=\"16 6 12 2 8 6\"/><line x1=\"12\" y1=\"2\" x2=\"12\" y2=\"15\"/></svg>",
   ig: "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.2\" cy=\"6.8\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>",
   tt: "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5\"/><path d=\"M14 3c.5 2.6 2.3 4.3 5 4.6\"/></svg>",
 };
 
+const STARTER_THEMES = [
+  { id: "cake", name: "Cake", fontId: "cake", shape: "pill", style: "solid", bgId: "none", bgStrength: 50,
+    palettes: [["#F7F2EA","#F7F2EA","#7360F7"],["#FAF3E6","#FBE9D2","#E2502F"],["#F3F1E7","#F1EBD8","#1F5B43"]] },
+  { id: "western", name: "Western", fontId: "elite", shape: "sharp", style: "pop", bgId: "grain", bgStrength: 70,
+    palettes: [["#EFE0BF","#FFD98A","#C4291C"],["#EEE3C9","#FFE2A6","#0F6B5C"],["#F1E2C4","#FFC9A3","#24439B"]] },
+  { id: "bw", name: "B&W", fontId: "swiss", shape: "sharp", style: "solid", bgId: "none", bgStrength: 45,
+    palettes: [["#FFFFFF","#FFFFFF","#0A0A0A"],["#0B0B0C","#FFFFFF","#F6F6F6"],["#E6E6E3","#FFFFFF","#111111"]] },
+  { id: "petal", name: "Petal", fontId: "cormorant", shape: "soft", style: "outline", bgId: "plaster", bgStrength: 45,
+    palettes: [["#E8EDE2","#F2F0E2","#2E5A42"],["#F3EADF","#F7E8D8","#94452A"],["#F6EAEA","#F9E6E4","#97405A"]] },
+  { id: "gothic", name: "Gothic", fontId: "pirata", shape: "sharp", style: "bevel", bgId: "smoke", bgStrength: 80,
+    palettes: [["#0E080A","#F2E4D3","#A51C30"],["#0B0A0C","#F4EFE4","#E9DFCB"],["#0D0A14","#E6DCF7","#6B35B0"]] },
+  { id: "neon", name: "Neon", fontId: "marker", shape: "pill", style: "glow", bgId: "aura", bgStrength: 85,
+    palettes: [["#080B07","#D3FF7A","#B4F53A"],["#0B070F","#FF6CB8","#FF2A9D"],["#060A10","#7FE3FF","#29C5F6"]] },
+  { id: "psychedelic", name: "Psychedelic", fontId: "shrikhand", shape: "pill", style: "pop", bgId: "sunset", bgStrength: 80,
+    palettes: [["#FFD5A1","#FFA23F","#7A2BE0"],["#2A0E47","#FFB04A","#FF8A1F"],["#EBD3FF","#FFB86B","#E2560F"]] },
+  { id: "riot", name: "Riot", fontId: "bungee", shape: "soft", style: "pop", bgId: "none", bgStrength: 50,
+    palettes: [["#1B34B8","#FFD23F","#FFD23F"],["#9C1616","#FFE7B8","#FFD9A0"],["#47209A","#DCF75B","#DCF75B"]] },
+  { id: "candy", name: "Candy", fontId: "cherry", shape: "pill", style: "bevel", bgId: "rose", bgStrength: 78,
+    palettes: [["#FFE6F0","#FFC1DD","#E0347F"],["#EFE6FF","#DCC8FF","#7A4BE8"],["#E3F6EC","#BDF2D6","#12805F"]] },
+  { id: "velvet", name: "Velvet", fontId: "limelight", shape: "soft", style: "glass", bgId: "silk", bgStrength: 85,
+    palettes: [["#2C1033","#F3D9A2","#DDB565"],["#0F2A1F","#F1D9A0","#D8B262"],["#0F1730","#EBD9A8","#D9B765"]] },
+  { id: "chrome", name: "Chrome", fontId: "orbitron", shape: "pill", style: "glass", bgId: "chrome", bgStrength: 85,
+    palettes: [["#DDE4EE","#CFE0FF","#1D46FF"],["#E4E2EE","#E3D8FF","#6A3BEA"],["#10141F","#CFE0FF","#7FA8FF"]] },
+  { id: "desert_chic", name: "Desert Chic", fontId: "poiret", shape: "soft", style: "solid", bgId: "plaster", bgStrength: 55,
+    palettes: [["#F3E5D5","#FFEBD6","#B84A27"],["#F5EAD8","#FFF0D4","#B8761A"],["#EDEAE0","#F3EEDB","#5B6B47"]] },
+  { id: "tarot", name: "Tarot", fontId: "cinzel", shape: "pill", style: "outline", bgId: "halo", bgStrength: 85,
+    palettes: [["#101226","#F2D99B","#E8C97A"],["#170F24","#E6DCF7","#C8B2F5"],["#0D1B22","#DCEFF2","#89C9D4"]] },
+  { id: "arcade", name: "Arcade", fontId: "silkscreen", shape: "sharp", style: "pop", bgId: "aurora", bgStrength: 75,
+    palettes: [["#0B101B","#63F5B8","#36E8A6"],["#121024","#FF78C8","#FF4DB2"],["#E6ECCF","#E7F0C5","#3A5A28"]] },
+];
+
 const DEFAULT_STATE = () => ({
   screen: "editor", // "profile" | "editor"
-  editorTab: "colors", // "colors" | "button" | "background" | "font" | "tabs"
+  editorTab: "themes", // "themes" | "colors" | "button" | "background" | "font" | "tabs"
+  themeId: "cake",
+  themeVarIdx: 0,
   activeSlot: "bg", // "bg" | "nameColor" | "acc"
   fieldOpen: false, // starts calm & compact; tap Page / Name / Button to tune live!
   locks: { bg: false, nameColor: false, acc: false },
@@ -1780,8 +2010,22 @@ function derivedTokens() {
     btnShadow = "0 4.5px 0 " + ledge3d + ", 0 9px 18px -4px rgba(0,0,0," + (isDark ? "0.55" : "0.26") + "), inset 0 1.5px 0 rgba(255,255,255," + (al >= 74 ? "0.90" : "0.34") + ")";
   }
 
+  // Secondary tinted CTA tokens (Flash card Book pill) — contrast-safe on Light, Dark & neutral themes
+  const secRadius = state.buttonShape === "pill" ? "999px" : state.buttonShape === "soft" ? "8px" : "4px";
+  let secInk = state.ink;
+  let secBg = rgba(state.ink, isDark ? 0.14 : 0.08);
+  let secBd = rgba(state.ink, isDark ? 0.26 : 0.18);
+  if (as >= 12) {
+    const tintSat = Math.min(86, Math.max(as, 52));
+    secInk = clampToContrast(hslToHex(ah, tintSat, isDark ? 80 : 46), [card], 5.2);
+    const washHex = isDark ? hslToHex(ah, tintSat, Math.max(62, al)) : state.acc;
+    secBg = rgba(washHex, isDark ? 0.20 : 0.11);
+    secBd = rgba(secInk, isDark ? 0.34 : 0.26);
+  }
+
   return {
     isDark, card, onacc, btnBg, btnFg, btnBorder, btnShadow, btnBlur, popTone, ledge3d,
+    secBg, secBd, secInk, secRadius,
     scrimHex, muted, line, card2, cardAlpha, sr, sg, sb, radius, hasBg,
   };
 }
@@ -1796,14 +2040,18 @@ function buildPublicPageMarkup(inEditor) {
   const labels = { work: "Work", flash: "Flash", about: "About", info: "Info" };
   let tabPanel = "";
   if (state.activePublicTab === "work") {
-    tabPanel = `<div class="pub-work-grid">${BOBBI_WORK.map(src => `<button class="pub-work-btn" data-zoom="${src}" type="button"><img src="${src}" alt="Tattoo work" /></button>`).join("")}</div>`;
+    tabPanel = `<div class="pub-work-grid">${BOBBI_WORK.map((src, idx) => `<button class="pub-work-btn" data-lb-kind="work" data-lb-idx="${idx}" type="button"><img src="${src}" alt="Tattoo work" /></button>`).join("")}</div>`;
   } else if (state.activePublicTab === "flash") {
-    tabPanel = `<div class="pub-fg">${BOBBI_FLASH.map(f => `
-      <div class="pub-ft">
-        <span class="pub-ft-art"><span class="pub-ft-badge">${f.badge}</span><img src="${f.img}" alt="${f.name}" /></span>
-        <span class="pub-ft-nm">${f.name}</span>
-        <span class="pub-ft-pr">${f.price}</span>
-      </div>`).join("")}</div>`;
+    tabPanel = `<div class="pub-fg">${BOBBI_FLASH.map((f, idx) => `
+      <button class="pub-ft" data-lb-kind="flash" data-lb-idx="${idx}" type="button" aria-label="Book ${esc(f.name)}${f.price ? " (" + esc(f.price) + ")" : ""}">
+        <span class="pub-ft-art"><span class="pub-ft-badge">${f.badge}</span><img src="${f.img}" alt="${esc(f.name)}" /></span>
+        <span class="pub-ft-cap">
+          <span class="pub-ft-foot${f.price ? "" : " no-price"}">
+            ${f.price ? `<span class="pub-ft-pr">${f.price}</span>` : ""}
+            <span class="pub-ft-book">Book</span>
+          </span>
+        </span>
+      </button>`).join("")}</div>`;
   } else if (state.activePublicTab === "about") {
     const guestSpots = [
       { mo: "NOV–FEB", dy: "18–28", shop: "Various Shops", city: "Austin, TX · 2026–2027" },
@@ -1838,7 +2086,7 @@ function buildPublicPageMarkup(inEditor) {
         </section>
 
         <div class="pub-about-photos">
-          ${BOBBI_ABOUT_PHOTOS.map(src => `<button class="pub-about-photo-btn" data-zoom="${src}" type="button"><img src="${src}" alt="" /></button>`).join("")}
+          ${BOBBI_ABOUT_PHOTOS.map((src, idx) => `<button class="pub-about-photo-btn" data-lb-kind="about" data-lb-idx="${idx}" type="button"><img src="${src}" alt="" /></button>`).join("")}
         </div>
 
         <section>
@@ -1879,16 +2127,18 @@ function buildPublicPageMarkup(inEditor) {
       </div>`;
   } else {
     tabPanel = `
-      <div class="pub-stats">
-        <div class="pub-stat"><span class="pub-stat-k">Minimum</span><span class="pub-stat-v">$150</span></div>
-        <div class="pub-stat"><span class="pub-stat-k">Deposit</span><span class="pub-stat-v">$100</span></div>
-        <div class="pub-stat"><span class="pub-stat-k">Replies in</span><span class="pub-stat-v">~4 hrs</span></div>
-      </div>
-      <div class="pub-acc-list">
-        <details class="pub-acc" open><summary>Booking info ${ICONS.chevron}</summary><p>Tap Request a booking to share your idea, placement, and reference photos. Deposits count toward your final tattoo total.</p></details>
-        <details class="pub-acc"><summary>Aftercare ${ICONS.chevron}</summary><p>Leave your second skin bandage on for 3 to 5 days, wash gently with unscented soap, and keep out of direct sun and pools while healing.</p></details>
-        <details class="pub-acc"><summary>Policies ${ICONS.chevron}</summary><p>Deposits are non-refundable and transfer once with at least 48 hours notice. Please arrive fed, hydrated, and with a valid photo ID.</p></details>
-        <details class="pub-acc"><summary>FAQs ${ICONS.chevron}</summary><p>Custom pieces and flash sheets are both welcome. Feel free to bring a comfort item or headphones to your appointment.</p></details>
+      <div class="info-stack">
+        <div class="pub-stats">
+          <div class="pub-stat"><span class="pub-stat-k">Minimum</span><span class="pub-stat-v">$150</span></div>
+          <div class="pub-stat"><span class="pub-stat-k">Deposit</span><span class="pub-stat-v">$100</span></div>
+          <div class="pub-stat"><span class="pub-stat-k">Replies in</span><span class="pub-stat-v">~4 hrs</span></div>
+        </div>
+        <div class="pub-acc-list">
+          <details class="pub-acc" open><summary>Booking info ${ICONS.chevron}</summary><p>Tap Request a booking to share your idea, placement, and reference photos. Deposits count toward your final tattoo total.</p></details>
+          <details class="pub-acc"><summary>Aftercare ${ICONS.chevron}</summary><p>Leave your second skin bandage on for 3 to 5 days, wash gently with unscented soap, and keep out of direct sun and pools while healing.</p></details>
+          <details class="pub-acc"><summary>Policies ${ICONS.chevron}</summary><p>Deposits are non-refundable and transfer once with at least 48 hours notice. Please arrive fed, hydrated, and with a valid photo ID.</p></details>
+          <details class="pub-acc"><summary>FAQs ${ICONS.chevron}</summary><p>Custom pieces and flash sheets are both welcome. Feel free to bring a comfort item or headphones to your appointment.</p></details>
+        </div>
       </div>`;
   }
 
@@ -1929,6 +2179,10 @@ function buildPublicPageMarkup(inEditor) {
       --p-btn-border:${t.btnBorder};
       --p-btn-shadow:${t.btnShadow};
       --p-btn-blur:${t.btnBlur};
+      --p-sec-bg:${t.secBg};
+      --p-sec-bd:${t.secBd};
+      --p-sec-ink:${t.secInk};
+      --p-sec-radius:${t.secRadius};
       --p-scrim-solid:rgb(${t.sr},${t.sg},${t.sb});
       --p-scrim-grad:linear-gradient(180deg,transparent,rgba(${t.sr},${t.sg},${t.sb},0.50) 46%,rgba(${t.sr},${t.sg},${t.sb},0.94));
     ">
@@ -1940,6 +2194,7 @@ function buildPublicPageMarkup(inEditor) {
           <div class="pub-social">
             <span class="pub-ico">${ICONS.ig}</span>
             <span class="pub-ico">${ICONS.tt}</span>
+            <button class="pub-ico-btn" data-share-page="1" type="button" title="Share page" aria-label="Share page">${ICONS.share}</button>
           </div>
         </div>`}
         <div class="pub-who">
@@ -1967,6 +2222,35 @@ function buildPublicPageMarkup(inEditor) {
 }
 
 /* ---------------- LIVE PAGE SYNC (ZERO SCROLL JUMPS!) ---------------- */
+function syncStickyBookingBar() {
+  const pubScroll = document.getElementById("publicScroll");
+  const wrap = document.getElementById("publicStickyBook");
+  if (!pubScroll || !wrap) return;
+  const t = derivedTokens();
+  const show = pubScroll.scrollTop > 430 && state.booksOpen;
+  wrap.classList.toggle("show", show);
+  wrap.innerHTML = `
+    <div class="sticky-book-pill" style="
+      --sb-card:${rgba(t.card, 0.94)};
+      --sb-line:${t.line};
+      --sb-ink:${state.ink};
+      --sb-btn-bg:${t.btnBg};
+      --sb-btn-fg:${t.btnFg};
+      --sb-btn-radius:${t.radius};
+      --sb-btn-border:${t.btnBorder};
+      --sb-btn-shadow:${state.buttonStyle === "glow" ? t.btnShadow : "none"};
+    ">
+      <span class="sb-who">
+        <img src="${state.portrait}" alt="" />
+        <span class="sb-txt">
+          <span class="sb-name">${esc(state.name)}</span>
+          <span class="sb-sub"><i class="sb-dot"></i>Books open</span>
+        </span>
+      </span>
+      <button class="sb-cta" type="button">Book</button>
+    </div>`;
+}
+
 function syncLivePages() {
   const edScroll = document.getElementById("editorScroll");
   if (state.screen === "editor") {
@@ -1980,16 +2264,52 @@ function syncLivePages() {
   pubScroll.innerHTML = buildPublicPageMarkup(false);
   pubScroll.scrollTop = keepPub;
   wirePageInteractions(pubScroll, false);
+  syncStickyBookingBar();
+}
+
+let lbState = { kind: "work", idx: 0 };
+function openLightbox(kind, idx) {
+  lbState = { kind, idx };
+  renderLightbox();
+  document.getElementById("lightbox").classList.add("open");
+}
+function renderLightbox() {
+  const t = derivedTokens();
+  const lb = document.getElementById("lightbox");
+  lb.style.setProperty("--lb-btn-bg", state.acc);
+  lb.style.setProperty("--lb-btn-fg", t.onacc);
+  const items = lbState.kind === "flash"
+    ? BOBBI_FLASH.map(f => ({ src: f.img, title: f.name, price: f.price, badge: f.badge, cta: "Request this flash" }))
+    : lbState.kind === "about"
+      ? BOBBI_ABOUT_PHOTOS.map(src => ({ src, title: state.name, price: "In the studio", badge: "", cta: "Request a booking" }))
+      : BOBBI_WORK.map(src => ({ src, title: "Work by " + firstName(), price: "", badge: "", cta: "Book something like this" }));
+  const total = items.length;
+  lbState.idx = ((lbState.idx % total) + total) % total;
+  const item = items[lbState.idx];
+  document.getElementById("lbCount").textContent = (lbState.idx + 1) + " / " + total;
+  document.getElementById("lightboxImg").src = item.src;
+  document.getElementById("lbMeta").innerHTML =
+    (item.badge ? '<span class="lb-badge">' + esc(item.badge) + "</span>" : "") +
+    '<span class="lb-title">' + esc(item.title) + "</span>" +
+    (item.price ? '<span class="lb-price">' + esc(item.price) + "</span>" : "");
+  document.getElementById("lbCta").textContent = item.cta;
 }
 
 function wirePageInteractions(root, isEditor) {
   root.querySelectorAll("[data-ptab]").forEach(btn => {
     btn.onclick = () => { state.activePublicTab = btn.dataset.ptab; syncLivePages(); };
   });
-  root.querySelectorAll("[data-zoom]").forEach(btn => {
+  root.querySelectorAll("[data-lb-kind]").forEach(btn => {
+    btn.onclick = () => openLightbox(btn.dataset.lbKind, Number(btn.dataset.lbIdx || 0));
+  });
+  root.querySelectorAll("[data-share-page]").forEach(btn => {
     btn.onclick = () => {
-      document.getElementById("lightboxImg").src = btn.dataset.zoom;
-      document.getElementById("lightbox").classList.add("open");
+      if (navigator.share) {
+        navigator.share({ title: state.name + " · Cake", url: "https://cake.ink/@bobbi" }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText("https://cake.ink/@bobbi").catch(() => {});
+        showStatusPill("Page link copied · cake.ink/@bobbi");
+      }
     };
   });
   root.querySelectorAll("[data-toggle-spots]").forEach(btn => {
@@ -2247,7 +2567,61 @@ function renderDockBody() {
   if (!body || !slot) return;
   slot.innerHTML = "";
 
-  if (state.editorTab === "colors") {
+  if (state.editorTab === "themes") {
+    const firstName = (state.name.trim().split(" ")[0] || "Bobbi");
+    body.innerHTML = `
+      <div class="theme-rail" id="activeRail">
+        ${STARTER_THEMES.map(th => {
+          const f = FONTS.find(x => x.id === th.fontId) || FONTS[0];
+          const [pBg, , pAcc] = th.palettes[0];
+          const pInk = deriveAutoInk(pBg);
+          const pillR = th.shape === "pill" ? "999px" : th.shape === "soft" ? "4px" : "1.5px";
+          const pillCss = th.style === "outline"
+            ? `background:transparent;border:1.5px solid ${pAcc}`
+            : th.style === "pop"
+            ? `background:${pAcc};box-shadow:2px 2px 0 ${pInk}`
+            : `background:${pAcc}`;
+          return `
+            <button class="theme-card ${state.themeId === th.id ? "on" : ""}" data-theme="${th.id}" type="button" title="${esc(th.name)} — tap again for more colorways">
+              <span class="theme-tile" style="background:${pBg};color:${pInk}">
+                <span class="theme-sample" style="font-family:${f.family};font-weight:${f.weight || 400};letter-spacing:${f.track || "0.01em"};text-transform:${f.upper ? "uppercase" : "none"}">${esc(firstName)}</span>
+                <span class="theme-pill" style="border-radius:${pillR};${pillCss}"></span>
+              </span>
+              <span class="theme-lbl">${esc(th.name)}</span>
+            </button>`;
+        }).join("")}
+      </div>`;
+
+    body.querySelectorAll("[data-theme]").forEach(btn => {
+      btn.onclick = () => {
+        const th = STARTER_THEMES.find(x => x.id === btn.dataset.theme);
+        if (!th) return;
+        pushHistory();
+        if (state.themeId === th.id) {
+          state.themeVarIdx = (state.themeVarIdx + 1) % th.palettes.length;
+        } else {
+          state.themeId = th.id;
+          state.themeVarIdx = 0;
+        }
+        const [bg, nameColor, acc] = th.palettes[state.themeVarIdx];
+        state.bg = bg;
+        state.nameColor = nameColor;
+        state.acc = acc;
+        state.fontId = th.fontId;
+        state.buttonShape = th.shape;
+        state.buttonStyle = th.style;
+        state.bgId = th.bgId;
+        state.bgStrength = th.bgStrength;
+        state.pairingId = th.id;
+        state.paletteLabel = th.name;
+        enforceAllLegibility("all");
+        body.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("on", b.dataset.theme === state.themeId));
+        syncLivePages();
+        syncTopbarState();
+        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      };
+    });
+  } else if (state.editorTab === "colors") {
     const slotDefs = [
       { id: "bg", label: "Page" },
       { id: "nameColor", label: "Name" },
@@ -2530,6 +2904,7 @@ function renderDockShell() {
   }
 
   const navTabs = [
+    { id: "themes", label: "Themes" },
     { id: "colors", label: "Colors" },
     { id: "button", label: "Button" },
     { id: "background", label: "Background" },
@@ -2554,13 +2929,32 @@ function renderDockShell() {
       <div id="subSlot"></div>
       <div class="studio-dock">
         <div class="dock-body" id="dockBody"></div>
-        <nav class="dock-nav">
-          ${navTabs.map(tb => `<button class="dtab ${state.editorTab === tb.id ? "on" : ""}" data-dtab="${tb.id}" type="button">${tb.label}</button>`).join("")}
-        </nav>
+        <div class="dock-nav-wrap" id="dockNavWrap">
+          <nav class="dock-nav" id="dockNav">
+            ${navTabs.map(tb => `<button class="dtab ${state.editorTab === tb.id ? "on" : ""}" data-dtab="${tb.id}" type="button">${tb.label}</button>`).join("")}
+          </nav>
+        </div>
       </div>
     </div>`;
 
   renderDockBody();
+  const navWrap = document.getElementById("dockNavWrap");
+  const navEl = document.getElementById("dockNav");
+  const syncNavFades = () => {
+    if (!navEl || !navWrap) return;
+    navWrap.classList.toggle("fade-left", navEl.scrollLeft > 4);
+    navWrap.classList.toggle("fade-right", navEl.scrollLeft + navEl.clientWidth < navEl.scrollWidth - 4);
+  };
+  if (navEl) {
+    navEl.addEventListener("scroll", syncNavFades, { passive: true });
+    navEl.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        navEl.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+    requestAnimationFrame(syncNavFades);
+  }
 
   document.getElementById("backToProfile").onclick = () => { state.screen = "profile"; renderFullEditor(); };
   document.getElementById("resetTopBtn").onclick = () => {
@@ -2583,6 +2977,7 @@ function renderDockShell() {
     btn.onclick = () => {
       state.editorTab = btn.dataset.dtab;
       overlayEl.querySelectorAll("[data-dtab]").forEach(b => b.classList.toggle("on", b.dataset.dtab === state.editorTab));
+      btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       renderDockBody();
       syncLivePages();
     };
@@ -2639,7 +3034,19 @@ document.getElementById("bgUpload").onchange = e => {
   };
   reader.readAsDataURL(file);
 };
-document.getElementById("lightbox").onclick = () => document.getElementById("lightbox").classList.remove("open");
+document.getElementById("publicScroll").addEventListener("scroll", () => syncStickyBookingBar(), { passive: true });
+document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").classList.remove("open");
+document.getElementById("lbPrev").onclick = e => { e.stopPropagation(); lbState.idx--; renderLightbox(); };
+document.getElementById("lbNext").onclick = e => { e.stopPropagation(); lbState.idx++; renderLightbox(); };
+document.getElementById("lbCta").onclick = e => { e.stopPropagation(); document.getElementById("lightbox").classList.remove("open"); };
+document.getElementById("lightbox").onclick = e => { if (e.target.id === "lightbox") document.getElementById("lightbox").classList.remove("open"); };
+window.addEventListener("keydown", e => {
+  const lb = document.getElementById("lightbox");
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") lb.classList.remove("open");
+  else if (e.key === "ArrowLeft") { lbState.idx--; renderLightbox(); }
+  else if (e.key === "ArrowRight") { lbState.idx++; renderLightbox(); }
+});
 
 renderFullEditor();
 </script>
