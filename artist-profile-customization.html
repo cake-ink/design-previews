@@ -703,6 +703,32 @@ html, body {
 }
 .theme-card.on .theme-lbl { color: #FFFFFF; font-weight: 800; }
 
+/* Home Themes tray action row (Shuffle + Customize) */
+.theme-home-actions {
+  display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 8px;
+  margin-top: 8px;
+}
+.th-shuf-btn {
+  height: 46px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.08); color: #F7F2EA;
+  font-family: inherit; font-size: 13.5px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer;
+}
+.th-shuf-btn svg { color: #DEFA48; }
+.th-shuf-btn:active { transform: scale(0.97); }
+.th-cust-btn {
+  height: 46px; border-radius: 14px; border: 0;
+  background: #FFFFFF; color: #002325;
+  font-family: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  padding: 0 12px;
+}
+.th-cust-btn:active { transform: scale(0.98); }
+.th-cust-title { font-size: 13.5px; font-weight: 800; line-height: 1.15; color: #002325; }
+.th-cust-sub { font-size: 11px; font-weight: 500; line-height: 1.15; color: rgba(0,35,37,0.66); }
+
 /* Horizontally scrollable 6-tab bottom dock nav (iOS Photos / Lightroom feel) */
 .dock-nav-wrap {
   position: relative;
@@ -1321,6 +1347,7 @@ const STARTER_THEMES = [
 
 const DEFAULT_STATE = () => ({
   screen: "editor", // "profile" | "editor"
+  studioExpanded: false, // starts calm on Themes home tray (15 Themes + Shuffle + Customize); tap Customize -> scrollable 6-tab dock
   editorTab: "themes", // "themes" | "colors" | "button" | "background" | "font" | "tabs"
   themeId: "cake",
   themeVarIdx: 0,
@@ -2324,6 +2351,7 @@ function wirePageInteractions(root, isEditor) {
   const tapName = root.querySelector("[data-tap-font]");
   if (tapName) tapName.onclick = () => {
     if (state.previewOnly) return;
+    state.studioExpanded = true;
     state.editorTab = "font";
     renderDockShell();
     syncLivePages();
@@ -2331,6 +2359,7 @@ function wirePageInteractions(root, isEditor) {
   const tapCta = root.querySelector("[data-tap-cta]");
   if (tapCta) tapCta.onclick = () => {
     if (state.previewOnly) return;
+    state.studioExpanded = true;
     state.editorTab = "button";
     renderDockShell();
     syncLivePages();
@@ -2570,7 +2599,7 @@ function renderDockBody() {
   if (!body || !slot) return;
   slot.innerHTML = "";
 
-  if (state.editorTab === "themes") {
+  if (state.editorTab === "themes" || !state.studioExpanded) {
     const firstName = (state.name.trim().split(" ")[0] || "Bobbi");
     body.innerHTML = `
       <div class="theme-rail" id="activeRail">
@@ -2593,7 +2622,42 @@ function renderDockBody() {
               <span class="theme-lbl">${esc(th.name)}</span>
             </button>`;
         }).join("")}
-      </div>`;
+      </div>
+      ${!state.studioExpanded ? `
+      <div class="theme-home-actions">
+        <button class="th-shuf-btn" id="homeShuffleBtn" type="button">${ICONS.sparkle} Shuffle</button>
+        <button class="th-cust-btn" id="openCustomizeBtn" type="button">
+          <span class="th-cust-title">Customize</span>
+          <span class="th-cust-sub">Colors, buttons, fonts</span>
+        </button>
+      </div>` : ""}`;
+
+    const homeShuf = document.getElementById("homeShuffleBtn");
+    if (homeShuf) {
+      homeShuf.onclick = () => {
+        pushHistory();
+        const pal = generateHarmoniousPalette();
+        if (!state.locks.bg) state.bg = pal.bg;
+        if (!state.locks.nameColor) state.nameColor = pal.nameColor;
+        if (!state.locks.acc) state.acc = pal.acc;
+        state.pairingId = "shuffled";
+        state.paletteLabel = pal.label;
+        state.themeId = "";
+        enforceAllLegibility("all");
+        body.querySelectorAll("[data-theme]").forEach(b => b.classList.remove("on"));
+        syncLivePages();
+        syncTopbarState();
+      };
+    }
+    const openCust = document.getElementById("openCustomizeBtn");
+    if (openCust) {
+      openCust.onclick = () => {
+        state.studioExpanded = true;
+        state.editorTab = "colors";
+        renderDockShell();
+        syncLivePages();
+      };
+    }
 
     body.querySelectorAll("[data-theme]").forEach(btn => {
       btn.onclick = () => {
@@ -2932,11 +2996,12 @@ function renderDockShell() {
       <div id="subSlot"></div>
       <div class="studio-dock">
         <div class="dock-body" id="dockBody"></div>
+        ${state.studioExpanded ? `
         <div class="dock-nav-wrap" id="dockNavWrap">
           <nav class="dock-nav" id="dockNav">
             ${navTabs.map(tb => `<button class="dtab ${state.editorTab === tb.id ? "on" : ""}" data-dtab="${tb.id}" type="button">${tb.label}</button>`).join("")}
           </nav>
-        </div>
+        </div>` : ""}
       </div>
     </div>`;
 
